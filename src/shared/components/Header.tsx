@@ -70,15 +70,17 @@ export function Header() {
                 <button type="button" onClick={openCatalog}>
                     Каталог
                 </button>
-                <Link to="/cart" className="site-header__cart">
-                    Корзина
-                    {totalItems > 0 && (
-                        <span className="site-header__cart-count">
-                            {totalItems}
-                        </span>
-                    )}
-                </Link>
-                {!isLoading && isAuthenticated && (
+                {!isLoading && (!isAuthenticated || userRole !== 'ADMIN') && (
+                    <Link to="/cart" className="site-header__cart">
+                        Корзина
+                        {totalItems > 0 && (
+                            <span className="site-header__cart-count">
+                                {totalItems}
+                            </span>
+                        )}
+                    </Link>
+                )}
+                {!isLoading && isAuthenticated && userRole !== 'ADMIN' && (
                     <Link to="/orders" className="site-header__orders">
                         Мои заказы
                     </Link>

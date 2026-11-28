@@ -1,0 +1,431 @@
+/* ========================================
+   Custom Design Page
+   ======================================== */
+
+.custom-design-page {
+    box-sizing: border-box;
+    width: calc(100% - 32px);
+    max-width: 1200px;
+    margin: 32px auto;
+    color: #29251f;
+}
+
+.custom-design-page__header {
+    margin-bottom: 32px;
+}
+
+.custom-design-page__header h1 {
+    margin-bottom: 10px;
+    font-size: 32px;
+}
+
+.custom-design-page__header p {
+    color: #6c675f;
+    line-height: 1.6;
+}
+
+.custom-design-page__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    min-width: 0;
+}
+
+
+/* ========================================
+   Main Form
+   ======================================== */
+
+.custom-design-form {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    width: 100%;
+    min-width: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+    border: 1px solid #e5e0d8;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgb(45 35 20 / 5%);
+}
+
+
+/* ========================================
+   Form Sections
+   ======================================== */
+
+.custom-design-form__section {
+    min-width: 0;
+}
+
+.custom-design-form__section--wide {
+    grid-column: 1 / -1;
+}
+
+.custom-design-form__section h2 {
+    margin: 0 0 20px;
+    font-size: 21px;
+}
+
+/* Form labels */
+
+.custom-design-form__section label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 100%;
+    color: #5b5145;
+    font-weight: 500;
+}
+
+.custom-design-form__section > label + label {
+    margin-top: 16px;
+}
+
+
+/* ========================================
+   Form Inputs
+   ======================================== */
+
+.custom-design-form__section input,
+.custom-design-form__section select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    color: #29251f;
+    font: inherit;
+}
+
+.custom-design-form__section textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 120px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fff;
+    color: #29251f;
+    font: inherit;
+    resize: vertical;
+}
+
+/* Character counter */
+
+.custom-design-form__counter {
+    max-width: 100%;
+    margin: 6px 0 0;
+    color: #756d61;
+    font-size: 12px;
+    text-align: right;
+}
+
+
+/* ========================================
+   Product Dimensions
+   ======================================== */
+
+.custom-design-form__dimensions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin-bottom: 16px;
+}
+
+.custom-design-form__dimensions label,
+.custom-design-form__dimensions input {
+    min-width: 0;
+}
+
+
+/* ========================================
+   Epoxy Checkbox
+   ======================================== */
+
+.custom-design-form__section .custom-design-form__checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid #e5e0d8;
+    border-radius: 8px;
+    background: #faf8f5;
+    color: #5b5145;
+    cursor: pointer;
+}
+
+.custom-design-form__checkbox input {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0;
+    accent-color: #8b5e3c;
+}
+
+
+/* ========================================
+   Submit Button
+   ======================================== */
+
+.custom-design-form__submit {
+    grid-column: 1 / -1;
+    justify-self: center;
+    min-width: 240px;
+    min-height: 46px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    background: #795b3c;
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.custom-design-form__submit:hover:not(:disabled) {
+    background: #5f452d;
+}
+
+.custom-design-form__submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   Form Errors
+   ======================================== */
+
+.custom-design-form__error {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+    color: #b42318;
+}
+
+
+/* ========================================
+   Design Result
+   ======================================== */
+
+.custom-design-form__result {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+    padding: 28px;
+    border: 1px solid #e5e0d8;
+    border-radius: 14px;
+    background: #faf8f5;
+    text-align: center;
+}
+
+.custom-design-form__result-header h2 {
+    margin: 0 0 10px;
+    color: #5b5145;
+    font-size: 24px;
+}
+
+.custom-design-form__result-header p {
+    margin: 0;
+    color: #756d61;
+    line-height: 1.6;
+}
+
+/* Design information */
+
+.custom-design-form__result-info {
+    max-width: 500px;
+    margin: 24px auto;
+    padding: 16px;
+    border-radius: 10px;
+    background: #fff;
+    text-align: left;
+}
+
+.custom-design-form__result-info p {
+    margin: 8px 0;
+    color: #5b5145;
+    line-height: 1.5;
+}
+
+
+/* ========================================
+   Generate Image Button
+   ======================================== */
+
+.custom-design-form__generate {
+    padding: 13px 26px;
+    border: 1px solid #8b5e3c;
+    border-radius: 8px;
+    background: #fff;
+    color: #8b5e3c;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.custom-design-form__generate:hover:not(:disabled) {
+    background: #8b5e3c;
+    color: #fff;
+}
+
+.custom-design-form__generate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   Generated Image Preview
+   ======================================== */
+
+.custom-design-form__preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.custom-design-form__preview h3 {
+    margin-bottom: 18px;
+    color: #5b5145;
+    font-size: 20px;
+}
+
+.custom-design-form__preview img {
+    display: block;
+    width: 100%;
+    max-width: 750px;
+    height: auto;
+    border: 1px solid #e5e0d8;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgb(45 35 20 / 8%);
+}
+
+
+/* ========================================
+   Image Generation Skeleton
+   ======================================== */
+
+.custom-design-form__skeleton {
+    width: 100%;
+    max-width: 600px;
+    margin: 24px auto 0;
+}
+
+.custom-design-form__skeleton-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    background: linear-gradient(
+            90deg,
+            #e8e1d8 25%,
+            #f5f0e9 50%,
+            #e8e1d8 75%
+    );
+    background-size: 200% 100%;
+    animation: custom-design-shimmer 1.5s infinite linear;
+}
+
+.custom-design-form__skeleton p {
+    margin: 16px 0 6px;
+    color: #5b5145;
+    font-weight: 600;
+}
+
+.custom-design-form__skeleton span {
+    color: #8b8176;
+    font-size: 14px;
+}
+
+/* Skeleton animation */
+
+@keyframes custom-design-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+
+/* ========================================
+   Responsive Layout
+   ======================================== */
+
+/* Tablets and smaller screens */
+
+@media (max-width: 760px) {
+    .custom-design-form {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .custom-design-form__section--wide,
+    .custom-design-form__submit,
+    .custom-design-form__error,
+    .custom-design-form__result {
+        grid-column: auto;
+    }
+}
+
+/* Mobile devices */
+
+@media (max-width: 600px) {
+    .custom-design-page__header h1 {
+        font-size: 26px;
+    }
+
+    .custom-design-form {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 520px) {
+    .custom-design-page {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+    }
+
+    .custom-design-form {
+        padding: 16px;
+    }
+
+    .custom-design-form__dimensions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    .custom-design-form__skeleton-image {
+        animation: none;
+    }
+
+    .custom-design-form__submit,
+    .custom-design-form__generate {
+        transition: none;
+    }
+}

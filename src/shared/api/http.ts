@@ -181,3 +181,57 @@ export async function apiRequest<T>(
     return response.json() as Promise<T>;
 }
 
+export async function apiBlobRequest(
+    path: string,
+    options: RequestInit = {},
+): Promise<Blob> {
+    const sendRequest = (token: string | null) => {
+        const headers = new Headers(options.headers);
+
+        if (token) {
+            headers.set('Authorization', `${tokenType} ${token}`);
+        } else {
+            headers.delete('Authorization');
+        }
+
+        return fetch(`${API_URL}${path}`, {
+            ...options,
+            credentials: 'include',
+            headers,
+        });
+    };
+
+    let response: Response;
+
+    try {
+        response = await sendRequest(getAccessToken());
+    } catch {
+        throw new Error(
+            'Не удалось связаться с сервером. Проверьте подключение и убедитесь, что backend запущен.',
+        );
+    }
+
+    if (response.status === 401) {
+        const newToken = await refreshAccessToken();
+
+        if (newToken) {
+            try {
+                response = await sendRequest(newToken);
+            } catch {
+                throw new Error(
+                    'Не удалось связаться с сервером. Проверьте подключение и убедитесь, что backend запущен.',
+                );
+            }
+        }
+    }
+
+    if (!response.ok) {
+        const body = await response.text();
+
+        throw new Error(
+            getRussianApiError(body, response.status, path),
+        );
+    }
+
+    return response.blob();
+}

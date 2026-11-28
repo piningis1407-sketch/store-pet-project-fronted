@@ -17,6 +17,7 @@ import ProtectedRoute from "../shared/components/ProtectedRoute";
 import CheckoutPage from '../features/orders/pages/CheckoutPage';
 import OrdersPage from "../features/orders/pages/OrdersPage";
 import OrderDetailsPage from "../features/orders/pages/OrderDetailsPage";
+import { CustomDesignPage } from "../features/custom-design/pages/CustomDesignPage";
 
 
 export const router = createBrowserRouter([
@@ -35,6 +36,10 @@ export const router = createBrowserRouter([
             {
                 path: 'products/:id',
                 element: <ProductDetailsPage />,
+            },
+            {
+                path: 'custom-design',
+                element: <CustomDesignPage />,
             },
             {
                 path: 'cart',
