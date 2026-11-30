@@ -1,3 +1,7 @@
+/* ========================================
+   Header
+   ======================================== */
+
 .site-header {
     display: flex;
     align-items: center;
@@ -7,6 +11,11 @@
     background: #29251f;
     color: #fff;
 }
+
+
+/* ========================================
+   Logo
+   ======================================== */
 
 .site-header__logo {
     display: inline-flex;
@@ -40,44 +49,10 @@
     border-radius: 2px;
 }
 
-/* Навигация */
 
-.site-header__nav {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.site-header__nav a,
-.site-header__nav button {
-    color: #fff;
-    font: inherit;
-    text-decoration: none;
-}
-
-.site-header__nav button {
-    padding: 8px 14px;
-    border: 1px solid #c9b18d;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-    transition: color 0.2s ease, background 0.2s ease;
-}
-
-.site-header__nav a:hover,
-.site-header__nav button:hover {
-    color: #e8c99b;
-}
-
-.site-header__nav .site-header__register {
-    padding: 9px 14px;
-    border-radius: 6px;
-    background: #c9a878;
-    color: #29251f;
-}
-
-/* Поиск */
+/* ========================================
+   Search
+   ======================================== */
 
 .site-header__search {
     display: flex;
@@ -116,105 +91,121 @@
     background: #5f452d;
 }
 
-/* Пользователь */
 
-.site-header__user {
+/* ========================================
+   Navigation
+   ======================================== */
+
+.site-header__nav {
     display: flex;
     align-items: center;
-    gap: 9px;
-    min-width: 0;
-    max-width: 190px;
-    padding: 4px 0;
+    flex-wrap: wrap;
+    gap: 20px;
 }
 
-.site-header__avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    width: 36px;
-    height: 36px;
-
-    color: #29251f;
-    background: #c9a878;
-    border-radius: 50%;
-}
-
-.site-header__avatar svg {
-    width: 20px;
-    height: 20px;
-}
-
-.site-header__user-name {
-    overflow: hidden;
-    color: #e8c99b;
-    font-size: 14px;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Кнопка выхода */
-
-.site-header__logout {
-    white-space: nowrap;
-    border-left: 1px solid rgba(201, 177, 141, 0.35) !important;
-    border-radius: 0 !important;
-    padding-left: 20px !important;
-}
-
-.site-header__logout:hover {
-    color: #e8c99b;
-}
-
-.site-header__nav button.site-header__logout {
-    padding: 8px 0 8px 20px;
-    border: none !important;
-    border-left: 1px solid rgba(201, 177, 141, 0.35) !important;
-    border-radius: 0 !important;
-    background: transparent !important;
+.site-header__nav a,
+.site-header__nav button {
     color: #fff;
     font: inherit;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.site-header__nav button.site-header__logout:hover {
-    color: #e8c99b;
-}
-
-.site-header__admin {
-    color: #e8c99b;
     text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.2s ease;
 }
 
-.site-header__admin:hover {
-    color: #fff;
+.site-header__nav > button {
+    padding: 8px 14px;
+    border: 1px solid #c9b18d;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
 }
-/*корзина */
-.site-header__nav .site-header__cart {
+
+.site-header__nav > button:hover {
+    color: #e8c99b;
+}
+
+
+/* ========================================
+   AI Design
+   ======================================== */
+
+.site-header__nav .site-header__design {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
     padding: 9px 15px;
     border: 1px solid #c9a878;
     border-radius: 6px;
     background: #c9a878;
     color: #29251f;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
     transition: background 0.2s ease, color 0.2s ease;
 }
 
-.site-header__nav .site-header__cart:hover {
+.site-header__nav .site-header__design:hover {
     background: #e8c99b;
     color: #29251f;
 }
+
+
+/* ========================================
+   Cart
+   ======================================== */
+
+.site-header__nav .site-header__cart {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #e8c99b;
+    text-decoration: none;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+
+.site-header__cart svg {
+    display: block;
+    width: 25px;
+    height: 25px;
+}
+
+.site-header__nav .site-header__cart:hover {
+    background: rgba(201, 168, 120, 0.12);
+    color: #fff;
+}
+
+.site-header__cart-count {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1px solid #29251f;
+    border-radius: 50%;
+
+    background: #c9a878;
+    color: #29251f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* ========================================
+   User Orders
+   ======================================== */
+
 .site-header__nav .site-header__orders {
     display: inline-flex;
     align-items: center;
@@ -234,20 +225,121 @@
     background: rgba(201, 168, 120, 0.12);
     color: #fff;
 }
-.site-header__cart-count {
+
+
+/* ========================================
+   User Profile
+   ======================================== */
+
+.site-header__user {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    max-width: 190px;
+    padding: 4px 0;
+}
+
+.site-header__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #c9a878;
+    color: #29251f;
+}
+
+.site-header__avatar svg {
+    width: 20px;
+    height: 20px;
+}
+
+.site-header__user-name {
+    overflow: hidden;
+    color: #e8c99b;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   Logout
+   ======================================== */
+
+.site-header__nav button.site-header__logout {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    border-radius: 50%;
-    background: #29251f;
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+    padding: 8px;
+
+    border: none;
+    border-left: 1px solid rgba(201, 177, 141, 0.35);
+    border-radius: 0;
+    background: transparent;
     color: #e8c99b;
-    font-size: 12px;
-    font-weight: 700;
+
+    cursor: pointer;
+    transition: color 0.2s ease, background 0.2s ease;
 }
-/* Адаптивность */
+
+.site-header__logout svg {
+    width: 22px;
+    height: 22px;
+}
+
+.site-header__nav button.site-header__logout:hover {
+    background: rgba(201, 168, 120, 0.12);
+    color: #fff;
+}
+
+
+/* ========================================
+   Admin
+   ======================================== */
+
+.site-header__admin {
+    color: #e8c99b;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.site-header__admin:hover {
+    color: #fff;
+}
+
+
+/* ========================================
+   Registration
+   ======================================== */
+
+.site-header__nav .site-header__register {
+    padding: 9px 14px;
+    border-radius: 6px;
+    background: #c9a878;
+    color: #29251f;
+    transition: background 0.2s ease;
+}
+
+.site-header__nav .site-header__register:hover {
+    background: #e8c99b;
+    color: #29251f;
+}
+
+
+/* ========================================
+   Responsive Layout
+   ======================================== */
+
 @media (max-width: 900px) {
     .site-header {
         gap: 16px;
@@ -307,9 +399,25 @@
         height: 32px;
     }
 
-    .site-header__logout {
-        padding-left: 10px !important;
+    .site-header__nav button.site-header__logout {
+        width: 32px;
+        height: 32px;
+        padding: 5px;
+    }
+
+    .site-header__nav .site-header__cart {
+        width: 32px;
+        height: 32px;
     }
 }
 
-button
+
+/* ========================================
+   Accessibility
+   ======================================== */
+
+.site-header a:focus-visible,
+.site-header button:focus-visible {
+    outline: 2px solid #e8c99b;
+    outline-offset: 4px;
+}

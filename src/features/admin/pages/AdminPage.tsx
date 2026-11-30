@@ -4,8 +4,9 @@ import AdminProducts from '../components/AdminProducts';
 import '../admin.css';
 import AdminCategories from "../components/AdminCategories";
 import AdminOrders from "../components/AdminOrders";
+import AdminCustomDesigns from '../components/AdminCustomDesigns';
 
-type AdminTab = 'products' | 'categories' | 'users'| 'orders';
+type AdminTab = 'products' | 'categories' | 'users' | 'orders' | 'custom-designs';
 
 export default function AdminPage() {
     const [activeTab, setActiveTab] = useState<AdminTab>('products');
@@ -38,12 +39,21 @@ export default function AdminPage() {
                 >
                     Пользователи
                 </button>
+
                 <button
                     type="button"
                     className={activeTab === 'orders' ? 'active' : ''}
                     onClick={() => setActiveTab('orders')}
                 >
                     Заказы
+                </button>
+
+                <button
+                    type="button"
+                    className={activeTab === 'custom-designs' ? 'active' : ''}
+                    onClick={() => setActiveTab('custom-designs')}
+                >
+                    AI-проекты
                 </button>
             </nav>
 
@@ -55,6 +65,8 @@ export default function AdminPage() {
                 {activeTab === 'users' && <AdminUsers />}
 
                 {activeTab === 'orders' && <AdminOrders />}
+
+                {activeTab === 'custom-designs' && <AdminCustomDesigns />}
             </section>
         </main>
     );

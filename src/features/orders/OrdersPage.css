@@ -25,6 +25,51 @@
     color: #c62828;
 }
 
+/* Custom designs */
+
+.custom-designs-section {
+    margin-bottom: 48px;
+}
+
+.custom-designs-section > h1 {
+    margin-bottom: 30px;
+}
+
+.custom-designs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.custom-design-card {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.custom-design-card--without-image {
+    grid-template-columns: 1fr;
+}
+
+.custom-design-card__image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    background-color: #f3f0ec;
+}
+
+.custom-design-card__info {
+    min-width: 0;
+}
+
+.custom-design-card__info > p {
+    margin: 10px 0;
+}
+
+/* Orders and custom design cards */
+
 .orders-list {
     display: flex;
     flex-direction: column;
@@ -58,6 +103,19 @@
     font-weight: 700;
 }
 
+.custom-design-card__admin-comment {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-left: 3px solid #654a35;
+    border-radius: 4px;
+    background-color: #f3f0ec;
+    color: #444;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Statuses */
+
 .order-card__status {
     display: inline-block;
     padding: 6px 12px;
@@ -68,17 +126,20 @@
     color: #444;
 }
 
-.order-card__status--new {
+.order-card__status--new,
+.order-card__status--generated {
     background-color: #e8eef7;
     color: #315987;
 }
 
-.order-card__status--confirmed {
+.order-card__status--confirmed,
+.order-card__status--approved {
     background-color: #e5f2e8;
     color: #28643a;
 }
 
-.order-card__status--processing {
+.order-card__status--processing,
+.order-card__status--submitted {
     background-color: #fff1d6;
     color: #805500;
 }
@@ -88,15 +149,19 @@
     color: #59428a;
 }
 
-.order-card__status--completed {
+.order-card__status--completed,
+.order-card__status--added_to_catalog {
     background-color: #e1f2e7;
     color: #24633b;
 }
 
-.order-card__status--cancelled {
+.order-card__status--cancelled,
+.order-card__status--rejected {
     background-color: #f8e5e5;
     color: #a12d2d;
 }
+
+/* Links */
 
 .order-card__link {
     display: inline-block;
@@ -110,6 +175,8 @@
     text-decoration: underline;
 }
 
+/* Responsive */
+
 @media (max-width: 480px) {
     .order-card {
         padding: 16px;
@@ -118,5 +185,16 @@
     .order-card__header {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+    .custom-design-card {
+        grid-template-columns: 1fr;
+    }
+
+    .custom-design-card__image {
+        max-width: 100%;
+        height: 220px;
     }
 }

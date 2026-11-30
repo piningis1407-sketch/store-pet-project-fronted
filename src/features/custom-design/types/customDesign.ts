@@ -64,6 +64,7 @@ export interface CustomDesignResponse {
     heightCm: number | null;
     diameterCm: number | null;
     comment: string | null;
+    adminComment: string | null;
     imageUrl: string | null;
     estimatedPrice: number;
     finalPrice: number | null;
@@ -74,4 +75,16 @@ export interface CustomDesignResponse {
 export interface CreateCustomDesignResponse {
     design: CustomDesignResponse;
     guestAccessToken: string | null;
+}
+
+export interface CustomDesignAdminResponse extends CustomDesignResponse {
+    userId: number | null;
+    userName: string | null;
+    userEmail: string | null;
+}
+
+export interface ReviewCustomDesignRequest {
+    status: CustomDesignStatus;
+    finalPrice: number | null;
+    adminComment: string | null;
 }

@@ -2,8 +2,8 @@ import { apiRequest,
     apiBlobRequest } from '../../../shared/api/http';
 import type {
     CreateCustomDesignRequest,
-    CreateCustomDesignResponse,
-    CustomDesignResponse,
+    CreateCustomDesignResponse, CustomDesignAdminResponse,
+    CustomDesignResponse, ReviewCustomDesignRequest,
 } from '../types/customDesign';
 
 const BASE_URL = '/api/custom-designs';
@@ -83,6 +83,25 @@ export function getCustomDesignImage(
             headers: guestAccessToken
                 ? { 'X-Guest-Token': guestAccessToken }
                 : undefined,
+        },
+    );
+}
+
+export function getAdminCustomDesigns(): Promise<CustomDesignAdminResponse[]> {
+    return apiRequest<CustomDesignAdminResponse[]>(
+        `${BASE_URL}/admin`,
+    );
+}
+
+export function reviewCustomDesign(
+    designId: number,
+    request: ReviewCustomDesignRequest,
+): Promise<CustomDesignAdminResponse> {
+    return apiRequest<CustomDesignAdminResponse>(
+        `${BASE_URL}/admin/${designId}/review`,
+        {
+            method: 'PATCH',
+            body: JSON.stringify(request),
         },
     );
 }

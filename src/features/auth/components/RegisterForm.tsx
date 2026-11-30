@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
 import { getRussianErrorMessage } from '../../../shared/api/errorMessages';
@@ -10,6 +10,9 @@ type FormSubmitHandler = NonNullable<
 
 export default function RegisterForm() {
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const from = location.state?.from?.pathname || '/products';
     const { saveSession } = useAuth();
 
     const [name, setName] = useState('');
@@ -57,7 +60,7 @@ export default function RegisterForm() {
             // refreshToken браузер получает в HttpOnly Cookie.
             saveSession(response);
 
-            navigate('/products', { replace: true });
+            navigate(from, { replace: true });
         } catch (err) {
             setError(getRussianErrorMessage(err));
         } finally {
@@ -121,7 +124,10 @@ export default function RegisterForm() {
             </button>
 
             <p className="auth-card__footer">
-                Уже есть аккаунт? {' '}<Link to="/login">Войти</Link>
+                Уже есть аккаунт? {' '}
+                <Link to="/login" state={{ from: { pathname: from } }}>
+                    Войти
+                </Link>
             </p>
         </form>
 

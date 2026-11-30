@@ -1,6 +1,20 @@
-import { createCustomDesign,
+import {
+    createCustomDesign,
     generateCustomDesignImage,
-    getCustomDesignImage, } from '../api/customDesignApi';
+    getCustomDesignImage,
+    getGuestCustomDesign,
+    submitCustomDesign,
+} from '../api/customDesignApi';
+
+import {
+    savePendingGuestDesign,
+    getPendingGuestDesign,
+    clearPendingGuestDesign,
+} from '../utils/guestDesignStorage';
+
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../auth/context/AuthContext';
+
 import { useEffect, useState } from 'react';
 import { getCategories } from '../../products/api/categoriesApi';
 import type { Category } from '../../products/types/product';
@@ -15,6 +29,10 @@ import type {
 } from '../types/customDesign';
 
 export function CustomDesignForm() {
+
+    const navigate = useNavigate();
+    const location = useLocation();
+    const { isAuthenticated, isLoading: authLoading } = useAuth();
     const [categories, setCategories] = useState<Category[]>([]);
     const [categoryId, setCategoryId] = useState('');
     const [woodType, setWoodType] = useState<WoodType | ''>('');
@@ -69,6 +87,56 @@ export function CustomDesignForm() {
             cancelled = true;
         };
     }, []);
+
+    useEffect(() => {
+        if (authLoading) {
+            return;
+        }
+
+        const pendingDesign = getPendingGuestDesign();
+
+        if (!pendingDesign) {
+            return;
+        }
+
+        let cancelled = false;
+
+        const restoreDesign = async () => {
+            try {
+                const design = await getGuestCustomDesign(
+                    pendingDesign.designId,
+                    pendingDesign.guestAccessToken,
+                );
+
+                if (cancelled) {
+                    return;
+                }
+
+                setCreatedDesign(design);
+                setGuestAccessToken(pendingDesign.guestAccessToken);
+                const imageBlob = await getCustomDesignImage(
+                    design.id,
+                    pendingDesign.guestAccessToken,
+                );
+
+                if (cancelled) {
+                    return;
+                }
+
+                setDesignImage(URL.createObjectURL(imageBlob));
+            } catch (err) {
+                if (!cancelled) {
+                    setSubmitError(getRussianErrorMessage(err));
+                }
+            }
+        };
+
+        void restoreDesign();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [authLoading, isAuthenticated]);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -137,6 +205,29 @@ export function CustomDesignForm() {
         }
     }
 
+    async function handleSubmitForReview() {
+        if (!createdDesign) {
+            return;
+        }
+
+        setSubmitting(true);
+        setSubmitError(null);
+
+        try {
+            const response = await submitCustomDesign(
+                createdDesign.id,
+                guestAccessToken,
+            );
+
+            setCreatedDesign(response);
+            clearPendingGuestDesign();
+            setGuestAccessToken(null);
+        } catch (err) {
+            setSubmitError(getRussianErrorMessage(err));
+        } finally {
+            setSubmitting(false);
+        }
+    }
     return (
         <form
             className="custom-design-form"
@@ -381,6 +472,36 @@ export function CustomDesignForm() {
                     </p>
 
                     <p>Статус: {createdDesign.status}</p>
+                    {createdDesign.status === 'GENERATED' && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (!isAuthenticated) {
+                                    savePendingGuestDesign(
+                                        createdDesign.id,
+                                        guestAccessToken ?? '',
+                                    );
+
+                                    navigate('/login', {
+                                        state: {
+                                            from: {
+                                                pathname: '/custom-design',
+                                            },
+                                        },
+                                    });
+
+                                    return;
+                                }
+
+                                void handleSubmitForReview();
+                            }}
+                            disabled={submitting}
+                        >
+                            {submitting
+                                ? 'Отправка...'
+                                : 'Отправить на рассмотрение'}
+                        </button>
+                    )}
 
                     {!designImage && (
                         <button
