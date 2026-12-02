@@ -1,7 +1,13 @@
+/* =========================================
+   Подробная информация об AI-проекте
+   ========================================= */
+
 .admin-custom-designs__details {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    gap: 16px 28px;
     padding: 24px;
     background: #fbf8f2;
     border: 1px solid #e4d8c5;
@@ -14,6 +20,7 @@
     margin: 0;
     color: #594431;
     line-height: 1.5;
+    text-align: left;
     overflow-wrap: anywhere;
 }
 
@@ -21,29 +28,120 @@
     color: #493525;
 }
 
+.admin-custom-designs__info {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    align-self: stretch;
+}
+
+
+/* =========================================
+   Изображение AI-проекта
+   ========================================= */
+
 .admin-custom-designs__image {
-    display: block;
+    grid-column: 1;
+    grid-row: 1;
     width: 100%;
     max-width: 480px;
     max-height: 360px;
-    margin: 0 auto 12px;
     object-fit: contain;
-    background: #fffefa;
-    border: 1px solid #e4d8c5;
-    border-radius: 10px;
-    padding: 8px;
-    box-sizing: border-box;
+    margin: 0;
+    border-radius: 8px;
 }
+
+
+/* =========================================
+   Панель фильтрации проектов по статусу
+   ========================================= */
+
+.admin-custom-designs__toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.admin-custom-designs__toolbar label {
+    color: #333;
+    font-weight: 500;
+}
+
+.admin-custom-designs__toolbar select {
+    min-width: 190px;
+    padding: 9px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+}
+
+.admin-custom-designs__toolbar select:focus {
+    outline: none;
+    border-color: #8b6b4a;
+    box-shadow: 0 0 0 2px rgb(139 107 74 / 15%);
+}
+
+
+/* =========================================
+   Кнопка «Подробнее» / «Скрыть»
+   ========================================= */
+
+.admin-custom-designs__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    width: 100%;
+}
+
+.admin-custom-designs__actions button {
+    padding: 9px 15px;
+    border: 1px solid #bda78e;
+    border-radius: 7px;
+    background: #fffefa;
+    color: #65452e;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+            background 0.2s ease,
+            color 0.2s ease,
+            transform 0.2s ease;
+}
+
+.admin-custom-designs__actions button:hover {
+    background: #eee5d8;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================
+   Форма рассмотрения AI-проекта
+   ========================================= */
 
 .admin-custom-designs__review {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    margin-top: 12px;
+    margin-top: 0;
     padding: 24px;
     background: #fbf8f2;
     border: 1px solid #e4d8c5;
     border-radius: 10px;
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .admin-custom-designs__review h3 {
@@ -62,6 +160,9 @@
     font-size: 14px;
     font-weight: 600;
 }
+
+
+/* Поля ввода, комментария и выбора статуса */
 
 .admin-custom-designs__review input,
 .admin-custom-designs__review textarea,
@@ -90,6 +191,9 @@
     resize: vertical;
 }
 
+
+/* Кнопка сохранения решения администратора */
+
 .admin-custom-designs__review button {
     align-self: flex-end;
     min-width: 180px;
@@ -101,7 +205,9 @@
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition:
+            background 0.2s ease,
+            transform 0.2s ease;
 }
 
 .admin-custom-designs__review button:hover:not(:disabled) {
@@ -114,7 +220,34 @@
     cursor: not-allowed;
 }
 
+
+/* =========================================
+   Адаптация для мобильных экранов
+   ========================================= */
+
 @media (max-width: 600px) {
+    /* Подробности проекта */
+    .admin-custom-designs__details {
+        gap: 14px;
+        padding: 18px 14px;
+    }
+
+    /* Изображение */
+    .admin-custom-designs__image {
+        max-height: 280px;
+    }
+
+    /* Фильтр статусов */
+    .admin-custom-designs__toolbar {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .admin-custom-designs__toolbar select {
+        width: 100%;
+    }
+
+    /* Форма рассмотрения */
     .admin-custom-designs__review {
         padding: 18px 14px;
     }
@@ -122,15 +255,11 @@
     .admin-custom-designs__review button {
         width: 100%;
     }
-}
 
-@media (max-width: 600px) {
-    .admin-custom-designs__details {
-        padding: 18px 14px;
-        gap: 14px;
-    }
-
-    .admin-custom-designs__image {
-        max-height: 280px;
+    .admin-custom-designs__image,
+    .admin-custom-designs__info,
+    .admin-custom-designs__review {
+        grid-column: 1;
+        grid-row: auto;
     }
 }

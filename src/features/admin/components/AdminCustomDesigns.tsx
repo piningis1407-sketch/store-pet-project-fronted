@@ -1,6 +1,10 @@
 import {Fragment, useEffect, useState} from 'react';
 import {CustomDesignAdminResponse} from "../../custom-design/types/customDesign";
-import {getAdminCustomDesigns, reviewCustomDesign} from "../../custom-design/api/customDesignApi";
+import {
+    getAdminCustomDesigns,
+    getCustomDesignImage,
+    reviewCustomDesign,
+} from '../../custom-design/api/customDesignApi';
 import type { CustomDesignStatus } from '../../custom-design/types/customDesign';
 import type { ReviewCustomDesignRequest } from '../../custom-design/types/customDesign';
 import '../admin-custom-design.css';
@@ -21,6 +25,7 @@ export default function AdminCustomDesigns() {
     const [expandedDesignId, setExpandedDesignId] = useState<number | null>(null);
     const [reviewData, setReviewData] = useState<Record<number, ReviewCustomDesignRequest>>({});
     const [updatingDesignId, setUpdatingDesignId] = useState<number | null>(null);
+    const [designImages, setDesignImages] = useState<Record<number, string>>({});
 
     useEffect(() => {
         getAdminCustomDesigns()
@@ -45,10 +50,13 @@ export default function AdminCustomDesigns() {
         return <p>Заявок на индивидуальный дизайн пока нет.</p>;
     }
 
-    function toggleDetails(designId: number) {
-        setExpandedDesignId((currentId) =>
-            currentId === designId ? null : designId
-        );
+    async function toggleDetails(designId: number) {
+        if (expandedDesignId === designId) {
+            setExpandedDesignId(null);
+            return;
+        }
+
+        setExpandedDesignId(designId);
 
         if (!reviewData[designId]) {
             const design = designs.find((item) => item.id === designId);
@@ -62,6 +70,20 @@ export default function AdminCustomDesigns() {
                         adminComment: design.adminComment,
                     },
                 }));
+            }
+        }
+
+        if (!designImages[designId]) {
+            try {
+                const blob = await getCustomDesignImage(designId);
+                const imageUrl = URL.createObjectURL(blob);
+
+                setDesignImages((current) => ({
+                    ...current,
+                    [designId]: imageUrl,
+                }));
+            } catch (error) {
+                console.error(`Не удалось загрузить изображение проекта №${designId}`, error);
             }
         }
     }
@@ -117,10 +139,13 @@ export default function AdminCustomDesigns() {
                     id="custom-design-status-filter"
                     value={selectedStatus}
                     onChange={(event) =>
-                        setSelectedStatus(event.target.value as CustomDesignStatus | 'ALL')
+                        setSelectedStatus(
+                            event.target.value as CustomDesignStatus | 'ALL'
+                        )
                     }
                 >
-                    <option value="ALL">Все статусы</option>
+                    <option value="ALL">Все проекты</option>
+
                     {Object.entries(statusLabels).map(([status, label]) => (
                         <option key={status} value={status}>
                             {label}
@@ -166,12 +191,14 @@ export default function AdminCustomDesigns() {
                                     <td>{design.shape}</td>
                                     <td>{statusLabels[design.status]}</td>
                                     <td>
-                                        <button
-                                            type="button"
-                                            onClick={() => toggleDetails(design.id)}
-                                        >
-                                            {expandedDesignId === design.id ? 'Скрыть' : 'Подробнее'}
-                                        </button>
+                                        <div className="admin-custom-designs__actions">
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleDetails(design.id)}
+                                            >
+                                                {expandedDesignId === design.id ? 'Скрыть' : 'Подробнее'}
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
 
@@ -179,50 +206,34 @@ export default function AdminCustomDesigns() {
                                     <tr>
                                         <td colSpan={8}>
                                             <div className="admin-custom-designs__details">
-                                                {design.imageUrl && (
+                                                {designImages[design.id] && (
                                                     <img
-                                                        src={design.imageUrl}
+                                                        src={designImages[design.id]}
                                                         alt={`AI-проект №${design.id}`}
                                                         className="admin-custom-designs__image"
                                                     />
                                                 )}
-                                                <p><strong>Заказчик:</strong> {design.userName || 'Гость'}</p>
-                                                <p><strong>Email:</strong> {design.userEmail || '—'}</p>
-                                                <p><strong>Категория:</strong> {design.categoryName}</p>
-                                                <p><strong>Тип древесины:</strong> {design.woodType}</p>
-                                                <p><strong>Форма:</strong> {design.shape}</p>
-                                                <p><strong>Размеры:</strong> {design.lengthCm ?? '—'} × {design.widthCm ?? '—'} × {design.heightCm ?? '—'} см</p>
-                                                <p><strong>Диаметр:</strong> {design.diameterCm ? `${design.diameterCm} см` : '—'}</p>
-                                                <p><strong>Эпоксидная смола:</strong> {design.epoxyEnabled ? 'Да' : 'Нет'}</p>
-                                                {design.epoxyEnabled && (
-                                                    <p><strong>Цвет смолы:</strong> {design.epoxyColor || '—'}</p>
-                                                )}
-                                                <p><strong>Фон:</strong> {design.background}</p>
-                                                <p><strong>Комментарий клиента:</strong> {design.comment || '—'}</p>
-                                                <p><strong>Ориентировочная стоимость:</strong> {design.estimatedPrice} ₽</p>
+                                                <div className="admin-custom-designs__info">
+                                                    <p><strong>Заказчик:</strong> {design.userName || 'Гость'}</p>
+                                                    <p><strong>Email:</strong> {design.userEmail || '—'}</p>
+                                                    <p><strong>Категория:</strong> {design.categoryName}</p>
+                                                    <p><strong>Тип древесины:</strong> {design.woodType}</p>
+                                                    <p><strong>Форма:</strong> {design.shape}</p>
+                                                    <p><strong>Размеры:</strong> {design.lengthCm ?? '—'} × {design.widthCm ?? '—'} × {design.heightCm ?? '—'} см</p>
+                                                    <p><strong>Диаметр:</strong> {design.diameterCm ? `${design.diameterCm} см` : '—'}</p>
+                                                    <p><strong>Эпоксидная смола:</strong> {design.epoxyEnabled ? 'Да' : 'Нет'}</p>
+
+                                                    {design.epoxyEnabled && (
+                                                        <p><strong>Цвет смолы:</strong> {design.epoxyColor || '—'}</p>
+                                                    )}
+
+                                                    <p><strong>Фон:</strong> {design.background}</p>
+                                                    <p><strong>Комментарий клиента:</strong> {design.comment || '—'}</p>
+                                                    <p><strong>Ориентировочная стоимость:</strong> {design.estimatedPrice} ₽</p>
+                                                </div>
                                                 {reviewData[design.id] && (
                                                     <div className="admin-custom-designs__review">
                                                         <h3>Решение администратора</h3>
-
-                                                        <label>
-                                                            Статус проекта
-                                                            <select
-                                                                value={reviewData[design.id].status}
-                                                                onChange={(event) =>
-                                                                    updateReviewData(
-                                                                        design.id,
-                                                                        'status',
-                                                                        event.target.value as CustomDesignStatus,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {Object.entries(statusLabels).map(([status, label]) => (
-                                                                    <option key={status} value={status}>
-                                                                        {label}
-                                                                    </option>
-                                                                ))}
-                                                            </select>
-                                                        </label>
 
                                                         <label>
                                                             Окончательная стоимость (₽)
