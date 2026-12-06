@@ -1,4 +1,4 @@
-import { apiRequest } from '../../../shared/api/http';
+import {apiBlobRequest, apiRequest} from '../../../shared/api/http';
 import type {
     Product,
     ProductPage,
@@ -94,4 +94,8 @@ export async function updateProduct(
         method: 'PUT',
         body: JSON.stringify(data),
     });
+}
+
+export async function getProductImage(imageUrl: string): Promise<Blob> {
+    return apiBlobRequest(imageUrl);
 }

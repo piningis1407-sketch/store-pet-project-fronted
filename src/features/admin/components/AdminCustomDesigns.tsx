@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useState} from 'react';
+import {Fragment, useEffect, useRef, useState} from 'react';
 import {CustomDesignAdminResponse} from "../../custom-design/types/customDesign";
 import {
     getAdminCustomDesigns,
@@ -18,6 +18,8 @@ const statusLabels: Record<CustomDesignStatus, string> = {
 };
 
 export default function AdminCustomDesigns() {
+    const expandedActionRef = useRef<HTMLDivElement | null>(null);
+
     const [designs, setDesigns] = useState<CustomDesignAdminResponse[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -33,6 +35,15 @@ export default function AdminCustomDesigns() {
             .catch(() => setError('Не удалось загрузить AI-проекты'))
             .finally(() => setLoading(false));
     }, []);
+
+    useEffect(() => {
+        if (expandedDesignId !== null) {
+            expandedActionRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+            });
+        }
+    }, [expandedDesignId]);
 
     const filteredDesigns = selectedStatus === 'ALL'
         ? designs
@@ -65,7 +76,7 @@ export default function AdminCustomDesigns() {
                 setReviewData((current) => ({
                     ...current,
                     [designId]: {
-                        status: design.status,
+                        status: 'APPROVED',
                         finalPrice: design.finalPrice,
                         adminComment: design.adminComment,
                     },
@@ -96,7 +107,7 @@ export default function AdminCustomDesigns() {
         setReviewData((current) => ({
             ...current,
             [designId]: {
-                status: current[designId]?.status ?? 'SUBMITTED',
+                status: current[designId]?.status ?? 'APPROVED',
                 finalPrice: current[designId]?.finalPrice ?? null,
                 adminComment: current[designId]?.adminComment ?? null,
                 [field]: value,
@@ -106,7 +117,7 @@ export default function AdminCustomDesigns() {
 
     async function handleReview(designId: number) {
         const data = reviewData[designId] ?? {
-            status: 'SUBMITTED',
+            status: 'APPROVED',
             finalPrice: null,
             adminComment: null,
         };
@@ -191,7 +202,10 @@ export default function AdminCustomDesigns() {
                                     <td>{design.shape}</td>
                                     <td>{statusLabels[design.status]}</td>
                                     <td>
-                                        <div className="admin-custom-designs__actions">
+                                        <div
+                                            className="admin-custom-designs__actions"
+                                            ref={expandedDesignId === design.id ? expandedActionRef : null}
+                                        >
                                             <button
                                                 type="button"
                                                 onClick={() => toggleDetails(design.id)}

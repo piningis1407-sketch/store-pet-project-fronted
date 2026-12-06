@@ -1,3 +1,7 @@
+/* ========================================
+   Checkout page
+======================================== */
+
 .checkout-page {
     max-width: 1200px;
     margin: 0 auto;
@@ -15,6 +19,19 @@
     align-items: start;
 }
 
+/* ========================================
+   Checkout form and summary cards
+======================================== */
+
+.checkout-form {
+    text-align: center;
+}
+
+.checkout-form label,
+.checkout-form h2,
+.checkout-form__error {
+    text-align: left;
+}
 .checkout-form,
 .checkout-summary,
 .checkout-success {
@@ -28,6 +45,10 @@
     margin-top: 0;
     margin-bottom: 24px;
 }
+
+/* ========================================
+   Recipient form
+======================================== */
 
 .checkout-form label {
     display: flex;
@@ -58,10 +79,31 @@
 }
 
 .checkout-form button {
-    width: 100%;
-    margin-top: 8px;
-    padding: 12px;
+    display: inline-block;
+    width: auto;
+    min-width: 220px;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 8px auto 0;
+    padding: 13px 12px;
+    border: 1px solid #654a35;
+    border-radius: 6px;
+    background-color: #654a35;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.checkout-form button:hover:not(:disabled) {
+    background-color: #4e3829;
+    border-color: #4e3829;
+}
+
+.checkout-form button:focus-visible {
+    outline: 2px solid #654a35;
+    outline-offset: 3px;
 }
 
 .checkout-form button:disabled {
@@ -70,9 +112,13 @@
 }
 
 .checkout-form__error {
-    color: #c62828;
     margin: 0 0 16px;
+    color: #c62828;
 }
+
+/* ========================================
+   Order summary
+======================================== */
 
 .checkout-summary__item {
     display: flex;
@@ -92,23 +138,79 @@
     font-weight: 700;
 }
 
-.checkout-summary a {
+/* ========================================
+   Custom design checkout summary
+======================================== */
+
+.custom-design-checkout-summary {
+    background-color: #fff;
+}
+
+.custom-design-checkout-summary__title {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.custom-design-checkout-summary__image {
     display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    margin-bottom: 16px;
+    border-radius: 6px;
+    object-fit: cover;
+    background-color: #f3f0ec;
+}
+
+.custom-design-checkout-summary__name {
+    margin: 12px 0;
+    font-weight: 600;
+}
+
+.custom-design-checkout-summary .checkout-summary__total {
     margin-top: 20px;
-    text-align: center;
+}
+
+.custom-design-checkout-summary__back {
+    display: block;
+    margin-top: 16px;
+    color: #80634d;
+    text-align: left;
     text-decoration: none;
 }
 
+.custom-design-checkout-summary__back:hover {
+    color: #4e3829;
+}
+
+.custom-design-checkout-summary__back:focus-visible {
+    outline: 2px solid #654a35;
+    outline-offset: 3px;
+}
+
+/* ========================================
+   Successful order
+======================================== */
+
 .checkout-success {
-    text-align: center;
     padding: 60px 20px;
+    text-align: center;
 }
 
 .checkout-success a {
-    display: inline-block;
+    display: block;
     margin-top: 20px;
+    color: #80634d;
+    text-align: left;
     text-decoration: none;
 }
+
+.checkout-success a:hover {
+    color: #4e3829;
+}
+
+/* ========================================
+   Responsive
+======================================== */
 
 @media (max-width: 768px) {
     .checkout-page__content {

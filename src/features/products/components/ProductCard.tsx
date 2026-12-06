@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import {useEffect, useState} from 'react';
 import type { Product } from '../types/product';
 import { Link,  useLocation  } from 'react-router-dom';
 import {useCart} from "../../cart/context/CartContext";
+import {getProductImage} from "../api/productApi";
 
 interface ProductCardProps {
     product: Product;
@@ -15,16 +16,56 @@ const priceFormatter = new Intl.NumberFormat('ru-RU', {
 
 export function ProductCard({ product }: ProductCardProps) {
     const [imageError, setImageError] = useState(false);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
     const location = useLocation();
     const { addItem } = useCart();
     const [added, setAdded] = useState(false);
+
+    useEffect(() => {
+        let objectUrl: string | null = null;
+        let active = true;
+
+        setImageError(false);
+        setImageSrc(null);
+
+        if (!product.imageUrl) {
+            return;
+        }
+
+        // Для обычных товаров оставляем прежнюю загрузку изображения
+        if (!product.imageUrl.startsWith('/api/custom-designs/')) {
+            setImageSrc(product.imageUrl);
+            return;
+        }
+
+        getProductImage(product.imageUrl)
+            .then(blob => {
+                if (!active) return;
+
+                objectUrl = URL.createObjectURL(blob);
+                setImageSrc(objectUrl);
+            })
+            .catch(() => {
+                if (active) {
+                    setImageError(true);
+                }
+            });
+
+        return () => {
+            active = false;
+
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+            }
+        };
+    }, [product.imageUrl]);
 
     function handleAddToCart() {
         addItem(product);
         setAdded(true);
     }
 
-    const hasImage = Boolean(product.imageUrl) && !imageError;
+    const hasImage = Boolean(imageSrc) && !imageError;
     const inStock = product.stockQuantity > 0;
     const currentCatalogUrl = location.pathname + location.search;
     return (
@@ -39,7 +80,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     {hasImage ? (
                         <img
                             className="product-card__image"
-                            src={product.imageUrl!}
+                            src={imageSrc!}
                             alt={product.name}
                             loading="lazy"
                             onError={() => setImageError(true)}

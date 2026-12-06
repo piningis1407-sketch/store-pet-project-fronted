@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
     getUserCustomDesigns,
     getCustomDesignImage,
+    declineCustomDesign,
 } from '../../custom-design/api/customDesignApi';
 import type { CustomDesignResponse } from '../../custom-design/types/customDesign';
 import { getUserOrders } from '../api/ordersApi';
@@ -46,6 +47,7 @@ export default function OrdersPage() {
     const [designs, setDesigns] = useState<CustomDesignResponse[]>([]);
     const [designsError, setDesignsError] = useState<string | null>(null);
     const [designImages, setDesignImages] = useState<Record<number, string>>({});
+    const [decliningDesignId, setDecliningDesignId] = useState<number | null>(null);
 
     useEffect(() => {
         const loadOrders = async () => {
@@ -116,6 +118,32 @@ export default function OrdersPage() {
         };
     }, [designs]);
 
+    const handleDeclineCustomDesign = async (designId: number) => {
+        const confirmed = window.confirm(
+            'Вы действительно хотите отказаться от проекта и добавить его в общий каталог?'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            setDecliningDesignId(designId);
+
+            const updatedDesign = await declineCustomDesign(designId);
+
+            setDesigns(prev =>
+                prev.map(design =>
+                    design.id === designId ? updatedDesign : design
+                )
+            );
+        } catch (err) {
+            setDesignsError(getRussianErrorMessage(err));
+        } finally {
+            setDecliningDesignId(null);
+        }
+    };
+
     if (loading) {
         return (
             <main className="orders-page">
@@ -179,6 +207,13 @@ export default function OrdersPage() {
                                         {priceFormatter.format(design.estimatedPrice)}
                                     </p>
 
+                                    {design.finalPrice != null && (
+                                        <p className="custom-design-card__final-price">
+                                            Окончательная стоимость:{' '}
+                                            <strong>{priceFormatter.format(design.finalPrice)}</strong>
+                                        </p>
+                                    )}
+
                                     {design.adminComment && (
                                         <p className="custom-design-card__admin-comment">
                                             Комментарий администратора: {design.adminComment}
@@ -189,6 +224,27 @@ export default function OrdersPage() {
                                         Дата: {dateFormatter.format(new Date(design.createdAt))}
                                     </p>
                                 </div>
+                                {design.status === 'APPROVED' && (
+                                    <div className="custom-design-card__actions">
+                                        <Link
+                                            to={`/custom-design-checkout/${design.id}`}
+                                            className="custom-design-card__checkout-button"
+                                        >
+                                            Оформить заказ
+                                        </Link>
+
+                                        <button
+                                            type="button"
+                                            className="custom-design-card__decline-button"
+                                            onClick={() => handleDeclineCustomDesign(design.id)}
+                                            disabled={decliningDesignId !== null}
+                                        >
+                                            {decliningDesignId === design.id
+                                                ? 'Добавление в каталог...'
+                                                : 'Отказаться и добавить в каталог'}
+                                        </button>
+                                    </div>
+                                )}
                             </article>
                         ))}
                     </div>

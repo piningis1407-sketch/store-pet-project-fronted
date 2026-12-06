@@ -14,6 +14,17 @@ export async function createOrder(
     });
 }
 
+// Создание заказа из AI-проекта
+export async function createOrderFromCustomDesign(
+    designId: number,
+    request: CreateOrderRequest,
+): Promise<Order> {
+    return apiRequest<Order>(`/api/orders/custom-designs/${designId}`, {
+        method: 'POST',
+        body: JSON.stringify(request),
+    });
+}
+
 // Получение истории заказов пользователя
 export async function getUserOrders(): Promise<Order[]> {
     return apiRequest<Order[]>('/api/orders');

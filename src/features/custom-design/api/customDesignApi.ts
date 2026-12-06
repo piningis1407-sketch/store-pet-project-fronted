@@ -105,3 +105,14 @@ export function reviewCustomDesign(
         },
     );
 }
+
+export function declineCustomDesign(
+    designId: number,
+): Promise<CustomDesignResponse> {
+    return apiRequest<CustomDesignResponse>(
+        `${BASE_URL}/${designId}/decline`,
+        {
+            method: 'POST',
+        },
+    );
+}

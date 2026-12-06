@@ -18,6 +18,7 @@ import CheckoutPage from '../features/orders/pages/CheckoutPage';
 import OrdersPage from "../features/orders/pages/OrdersPage";
 import OrderDetailsPage from "../features/orders/pages/OrderDetailsPage";
 import { CustomDesignPage } from "../features/custom-design/pages/CustomDesignPage";
+import CustomDesignCheckoutPage from '../features/orders/pages/CustomDesignCheckoutPage';
 
 
 export const router = createBrowserRouter([
@@ -51,6 +52,10 @@ export const router = createBrowserRouter([
                     {
                         path: 'checkout',
                         element: <CheckoutPage />,
+                    },
+                    {
+                        path: 'custom-design-checkout/:designId',
+                        element: <CustomDesignCheckoutPage />,
                     },
                     {
                         path: 'orders',
