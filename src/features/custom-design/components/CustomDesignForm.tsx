@@ -1,18 +1,11 @@
 import {
     createCustomDesign,
     generateCustomDesignImage,
-    getCustomDesignImage,
-    getGuestCustomDesign,
-    submitCustomDesign,
 } from '../api/customDesignApi';
 
-import {
-    savePendingGuestDesign,
-    getPendingGuestDesign,
-    clearPendingGuestDesign,
-} from '../utils/guestDesignStorage';
+import { savePendingGuestDesign } from '../utils/guestDesignStorage';
 
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/context/AuthContext';
 
 import { useEffect, useState } from 'react';
@@ -25,13 +18,11 @@ import type {
     EpoxyColor,
     DesignBackground,
     CreateCustomDesignRequest,
-    CustomDesignResponse,
 } from '../types/customDesign';
 
 export function CustomDesignForm() {
 
     const navigate = useNavigate();
-    const location = useLocation();
     const { isAuthenticated, isLoading: authLoading } = useAuth();
     const [categories, setCategories] = useState<Category[]>([]);
     const [categoryId, setCategoryId] = useState('');
@@ -48,14 +39,13 @@ export function CustomDesignForm() {
     const [diameterCm, setDiameterCm] = useState('100');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
-    const [createdDesign, setCreatedDesign] =
-        useState<CustomDesignResponse | null>(null);
-    const [guestAccessToken, setGuestAccessToken] =
-        useState<string | null>(null);
-    const [designImage, setDesignImage] = useState<string | null>(null);
-    const [generatingImage, setGeneratingImage] = useState(false);
+
+    const [generationStage, setGenerationStage] = useState<
+        'creating' | 'generating' | null
+    >(null);
+
+    const submitting = generationStage !== null;
 
     useEffect(() => {
         let cancelled = false;
@@ -88,62 +78,13 @@ export function CustomDesignForm() {
         };
     }, []);
 
-    useEffect(() => {
-        if (authLoading) {
-            return;
-        }
 
-        const pendingDesign = getPendingGuestDesign();
-
-        if (!pendingDesign) {
-            return;
-        }
-
-        let cancelled = false;
-
-        const restoreDesign = async () => {
-            try {
-                const design = await getGuestCustomDesign(
-                    pendingDesign.designId,
-                    pendingDesign.guestAccessToken,
-                );
-
-                if (cancelled) {
-                    return;
-                }
-
-                setCreatedDesign(design);
-                setGuestAccessToken(pendingDesign.guestAccessToken);
-                const imageBlob = await getCustomDesignImage(
-                    design.id,
-                    pendingDesign.guestAccessToken,
-                );
-
-                if (cancelled) {
-                    return;
-                }
-
-                setDesignImage(URL.createObjectURL(imageBlob));
-            } catch (err) {
-                if (!cancelled) {
-                    setSubmitError(getRussianErrorMessage(err));
-                }
-            }
-        };
-
-        void restoreDesign();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [authLoading, isAuthenticated]);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        setSubmitting(true);
+        setGenerationStage('creating');
         setSubmitError(null);
-        setCreatedDesign(null);
 
         const request: CreateCustomDesignRequest = {
             categoryId: Number(categoryId),
@@ -165,69 +106,43 @@ export function CustomDesignForm() {
 
         try {
             const response = await createCustomDesign(request);
+            setGenerationStage('generating');
 
-            setCreatedDesign(response.design);
-            setGuestAccessToken(response.guestAccessToken);
+            await generateCustomDesignImage(
+                response.design.id,
+                response.guestAccessToken,
+            );
+
+            if (!isAuthenticated) {
+                if (!response.guestAccessToken) {
+                    throw new Error('Не удалось получить токен гостевого доступа');
+                }
+
+                savePendingGuestDesign(
+                    response.design.id,
+                    response.guestAccessToken,
+                );
+
+                navigate('/login', {
+                    state: {
+                        from: {
+                            pathname: '/orders',
+                        },
+                    },
+                });
+
+                return;
+            }
+
+            navigate('/orders');
         } catch (err) {
             setSubmitError(getRussianErrorMessage(err));
         } finally {
-            setSubmitting(false);
+            setGenerationStage(null);
         }
     }
 
-    async function handleGenerateImage() {
-        if (!createdDesign) {
-            return;
-        }
 
-        setGeneratingImage(true);
-        setSubmitError(null);
-
-        try {
-            const updatedDesign = await generateCustomDesignImage(
-                createdDesign.id,
-                guestAccessToken,
-            );
-
-            setCreatedDesign(updatedDesign);
-
-            const imageBlob = await getCustomDesignImage(
-                updatedDesign.id,
-                guestAccessToken,
-            );
-
-            const imageUrl = URL.createObjectURL(imageBlob);
-            setDesignImage(imageUrl);
-        } catch (err) {
-            setSubmitError(getRussianErrorMessage(err));
-        } finally {
-            setGeneratingImage(false);
-        }
-    }
-
-    async function handleSubmitForReview() {
-        if (!createdDesign) {
-            return;
-        }
-
-        setSubmitting(true);
-        setSubmitError(null);
-
-        try {
-            const response = await submitCustomDesign(
-                createdDesign.id,
-                guestAccessToken,
-            );
-
-            setCreatedDesign(response);
-            clearPendingGuestDesign();
-            setGuestAccessToken(null);
-        } catch (err) {
-            setSubmitError(getRussianErrorMessage(err));
-        } finally {
-            setSubmitting(false);
-        }
-    }
     return (
         <form
             className="custom-design-form"
@@ -450,93 +365,18 @@ export function CustomDesignForm() {
             <button
                 type="submit"
                 className="custom-design-form__submit"
-                disabled={submitting || loading || categories.length === 0}
+                disabled={submitting || loading || categories.length === 0 || authLoading}
             >
-                {submitting ? 'Создание дизайна...' : 'Создать дизайн'}
+                {generationStage === 'creating'
+                    ? 'Создание проекта...'
+                    : generationStage === 'generating'
+                        ? 'Генерация изображения...'
+                        : 'Создать дизайн'}
             </button>
             {submitError && (
                 <p role="alert" className="custom-design-form__error custom-design-form__section--wide">
                     {submitError}
                 </p>
-            )}
-
-            {createdDesign && (
-                <div className="custom-design-form__result custom-design-form__section--wide">
-                    <h2>Дизайн успешно создан!</h2>
-
-                    <p>Номер дизайна: {createdDesign.id}</p>
-
-                    <p>
-                        Предварительная стоимость:{' '}
-                        {createdDesign.estimatedPrice.toLocaleString('ru-RU')} ₽
-                    </p>
-
-                    <p>Статус: {createdDesign.status}</p>
-                    {createdDesign.status === 'GENERATED' && (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                if (!isAuthenticated) {
-                                    savePendingGuestDesign(
-                                        createdDesign.id,
-                                        guestAccessToken ?? '',
-                                    );
-
-                                    navigate('/login', {
-                                        state: {
-                                            from: {
-                                                pathname: '/custom-design',
-                                            },
-                                        },
-                                    });
-
-                                    return;
-                                }
-
-                                void handleSubmitForReview();
-                            }}
-                            disabled={submitting}
-                        >
-                            {submitting
-                                ? 'Отправка...'
-                                : 'Отправить на рассмотрение'}
-                        </button>
-                    )}
-
-                    {!designImage && (
-                        <button
-                            type="button"
-                            onClick={handleGenerateImage}
-                            disabled={generatingImage}
-                        >
-                            {generatingImage
-                                ? 'Генерация изображения...'
-                                : 'Сгенерировать изображение'}
-                        </button>
-                    )}
-
-                    {generatingImage && (
-                        <div
-                            className="custom-design-form__skeleton"
-                            role="status"
-                            aria-label="Генерация изображения"
-                        >
-                            <div className="custom-design-form__skeleton-image" />
-                            <p>Создаём ваш дизайн...</p>
-                            <span>Это может занять некоторое время</span>
-                        </div>
-                    )}
-
-                    {designImage && (
-                        <div className="custom-design-form__preview">
-                            <h3>Ваш дизайн</h3>
-                            <img
-                                src={designImage}
-                                alt="Сгенерированный дизайн мебели"
-                            />
-                        </div>
-                    )}
-                </div>
             )}
         </form>
     );

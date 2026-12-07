@@ -1,14 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
     getUserCustomDesigns,
     getCustomDesignImage,
     declineCustomDesign,
+    claimGuestCustomDesign,
+    submitCustomDesign,
 } from '../../custom-design/api/customDesignApi';
 import type { CustomDesignResponse } from '../../custom-design/types/customDesign';
 import { getUserOrders } from '../api/ordersApi';
 import type { Order, OrderStatus } from '../types/order';
 import { getRussianErrorMessage } from '../../../shared/api/errorMessages';
+import {
+    getPendingGuestDesign,
+    clearPendingGuestDesign,
+} from '../../custom-design/utils/guestDesignStorage';
 
 import '../OrdersPage.css';
 
@@ -41,6 +47,8 @@ const designStatusLabels: Record<CustomDesignResponse['status'], string> = {
 };
 
 export default function OrdersPage() {
+    const designsLoadingStarted = useRef(false);
+
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -48,6 +56,7 @@ export default function OrdersPage() {
     const [designsError, setDesignsError] = useState<string | null>(null);
     const [designImages, setDesignImages] = useState<Record<number, string>>({});
     const [decliningDesignId, setDecliningDesignId] = useState<number | null>(null);
+    const [submittingDesignId, setSubmittingDesignId] = useState<number | null>(null);
 
     useEffect(() => {
         const loadOrders = async () => {
@@ -65,6 +74,18 @@ export default function OrdersPage() {
         const loadDesigns = async () => {
             try {
                 setDesignsError(null);
+
+                const pendingDesign = getPendingGuestDesign();
+
+                if (pendingDesign) {
+                    await claimGuestCustomDesign(
+                        pendingDesign.designId,
+                        pendingDesign.guestAccessToken,
+                    );
+
+                    clearPendingGuestDesign();
+                }
+
                 const designsData = await getUserCustomDesigns();
                 setDesigns(designsData);
             } catch (err) {
@@ -73,7 +94,11 @@ export default function OrdersPage() {
         };
 
         void loadOrders();
-        void loadDesigns();
+
+        if (!designsLoadingStarted.current) {
+            designsLoadingStarted.current = true;
+            void loadDesigns();
+        }
     }, []);
 
     useEffect(() => {
@@ -141,6 +166,25 @@ export default function OrdersPage() {
             setDesignsError(getRussianErrorMessage(err));
         } finally {
             setDecliningDesignId(null);
+        }
+    };
+
+    const handleSubmitCustomDesign = async (designId: number) => {
+        try {
+            setSubmittingDesignId(designId);
+            setDesignsError(null);
+
+            const updatedDesign = await submitCustomDesign(designId);
+
+            setDesigns(prev =>
+                prev.map(design =>
+                    design.id === designId ? updatedDesign : design
+                )
+            );
+        } catch (err) {
+            setDesignsError(getRussianErrorMessage(err));
+        } finally {
+            setSubmittingDesignId(null);
         }
     };
 
@@ -224,6 +268,20 @@ export default function OrdersPage() {
                                         Дата: {dateFormatter.format(new Date(design.createdAt))}
                                     </p>
                                 </div>
+                                {design.status === 'GENERATED' && (
+                                    <div className="custom-design-card__actions">
+                                        <button
+                                            type="button"
+                                            className="custom-design-card__submit-button"
+                                            onClick={() => handleSubmitCustomDesign(design.id)}
+                                            disabled={submittingDesignId !== null}
+                                        >
+                                            {submittingDesignId === design.id
+                                                ? 'Отправка...'
+                                                : 'Отправить на рассмотрение'}
+                                        </button>
+                                    </div>
+                                )}
                                 {design.status === 'APPROVED' && (
                                     <div className="custom-design-card__actions">
                                         <Link

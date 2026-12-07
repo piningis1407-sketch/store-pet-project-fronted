@@ -46,6 +46,21 @@ export function getGuestCustomDesign(
     );
 }
 
+export function claimGuestCustomDesign(
+    designId: number,
+    guestAccessToken: string,
+): Promise<CustomDesignResponse> {
+    return apiRequest<CustomDesignResponse>(
+        `${BASE_URL}/${designId}/claim`,
+        {
+            method: 'POST',
+            headers: {
+                'X-Guest-Token': guestAccessToken,
+            },
+        },
+    );
+}
+
 export function submitCustomDesign(
     designId: number,
     guestAccessToken?: string | null,
@@ -86,6 +101,7 @@ export function getCustomDesignImage(
         },
     );
 }
+
 
 export function getAdminCustomDesigns(): Promise<CustomDesignAdminResponse[]> {
     return apiRequest<CustomDesignAdminResponse[]>(
